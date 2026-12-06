@@ -4,15 +4,25 @@
 
 ## 直接使用（无需安装任何东西）
 
-双击运行：
+**方式一：下载 Release（推荐，普通用户）**
+
+前往 [Releases 页面](https://github.com/wyh-hyw/WordMemorizer/releases/latest) 下载 `WordMemorizer-v1.0.0-win64.zip`，解压后双击 `单词记忆器.exe` 即可运行。
+
+**方式二：克隆仓库（想看/改源码）**
+
+```bash
+git clone https://github.com/wyh-hyw/WordMemorizer.git
+```
+
+然后双击运行：
 
 ```
 publish\单词记忆器.exe
 ```
 
-这是 **self-contained 免依赖版**，任何 Win10/11 电脑双击即跑。
+这是 **self-contained 免依赖版**，任何 Win10/11 电脑双击即跑，无需安装 .NET。
 
-> 整个 `publish` 文件夹拷走即可在别的电脑上用（便携）。
+> 整个 `publish` 文件夹（或 Release zip 解压出的文件夹）拷走即可在别的电脑上用（便携）。
 
 ## 功能
 

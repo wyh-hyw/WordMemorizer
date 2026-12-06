@@ -6,6 +6,10 @@ obj/
 publish/config.json
 publish/error.log
 
+# Release 打包产物
+WordMemorizer-*.zip
+_release_tmp/
+
 # VS / Rider
 .vs/
 *.user
