@@ -1,0 +1,12 @@
+# .NET 构建产物
+bin/
+obj/
+
+# 运行时自动生成的数据（程序会自动创建）
+publish/config.json
+publish/error.log
+
+# VS / Rider
+.vs/
+*.user
+*.suo

@@ -1,0 +1,236 @@
+<Window x:Class="WordMemorizer.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="单词记忆器"
+        Width="430" Height="320"
+        MinWidth="280" MinHeight="180"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="True"
+        Topmost="False"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing"
+        SizeChanged="Window_SizeChanged">
+
+    <Window.Resources>
+        <!-- 透明窗口内的扁平按钮样式 -->
+        <Style x:Key="FlatButtonStyle" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#3366CCFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#6666CCFF"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#9966CCFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <!-- 半透明圆角外壳 -->
+    <Border x:Name="Shell"
+            CornerRadius="12"
+            Background="#E8202530"
+            BorderBrush="#66FFFFFF"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ══ 标题栏：拖动移动窗口 ══ -->
+            <Grid x:Name="TitleBar" Grid.Row="0" Height="42"
+                  Background="Transparent"
+                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown"
+                  MouseMove="TitleBar_MouseMove"
+                  MouseLeftButtonUp="TitleBar_MouseLeftButtonUp">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock Grid.Column="0" Text="📖 单词记忆器"
+                           Foreground="White" FontSize="13" FontWeight="SemiBold"
+                           VerticalAlignment="Center" Margin="14,0,8,0"/>
+
+                <TextBox x:Name="SearchBox" Grid.Column="1"
+                         Margin="6,6"
+                         VerticalContentAlignment="Center"
+                         Foreground="White" Background="#33000000"
+                         BorderBrush="#55FFFFFF" BorderThickness="1"
+                         FontSize="12"
+                         ToolTip="输入关键字过滤单词"
+                         TextChanged="SearchBox_TextChanged">
+                    <TextBox.Style>
+                        <Style TargetType="TextBox">
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="TextBox">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="6">
+                                            <ScrollViewer x:Name="PART_ContentHost" Margin="6,0"/>
+                                        </Border>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </TextBox.Style>
+                </TextBox>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,8,0">
+                    <Button x:Name="AddButton" Content="＋ 添加"
+                            Margin="4,6" Padding="8,3"
+                            FontSize="12" Foreground="White"
+                            Cursor="Hand" Click="AddButton_Click"
+                            ToolTip="弹窗输入要添加的单词"
+                            Style="{StaticResource FlatButtonStyle}"/>
+                    <Button x:Name="CloseButton" Content="✕"
+                            Margin="2,6" Padding="6,3"
+                            FontSize="12" Foreground="White"
+                            Background="Transparent" Cursor="Hand"
+                            Click="CloseButton_Click"
+                            ToolTip="退出（单词与位置会自动保存）"
+                            Style="{StaticResource FlatButtonStyle}"/>
+                </StackPanel>
+            </Grid>
+
+            <!-- ══ 单词区：竖向排列 + 溢出自动轮播 ══ -->
+            <Grid Grid.Row="1" Margin="6,2">
+                <ScrollViewer x:Name="Scroll"
+                              VerticalScrollBarVisibility="Hidden"
+                              HorizontalScrollBarVisibility="Disabled"
+                              MouseEnter="Scroll_MouseEnter"
+                              MouseLeave="Scroll_MouseLeave">
+                    <ItemsControl x:Name="ItemHost">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Orientation="Vertical"/>
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border x:Name="ItemCard" Height="52" Margin="3,3"
+                                        Padding="12,0,16,0"
+                                        CornerRadius="8" Background="Transparent"
+                                        Cursor="Hand"
+                                        MouseLeftButtonUp="Item_MouseLeftButtonUp"
+                                        ToolTip="单击复制到剪贴板">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Style.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter Property="Background" Value="#33FFFFFF"/>
+                                                </Trigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <!-- 首字母圆形徽章 -->
+                                        <Border Grid.Column="0" Width="34" Height="34"
+                                                CornerRadius="17"
+                                                Background="#4066CCFF"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,10,0">
+                                            <TextBlock Text="{Binding Initial}"
+                                                       Foreground="White" FontSize="15"
+                                                       FontWeight="Bold"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <TextBlock Grid.Column="1" Text="{Binding Text}"
+                                                   Foreground="White" FontSize="13"
+                                                   VerticalAlignment="Center"
+                                                   HorizontalAlignment="Left"
+                                                   TextTrimming="CharacterEllipsis"
+                                                   ToolTip="{Binding Text}"/>
+                                    </Grid>
+                                    <Border.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="复制" Click="Menu_Copy"/>
+                                            <Separator/>
+                                            <MenuItem Header="移除" Click="Menu_Remove"/>
+                                        </ContextMenu>
+                                    </Border.ContextMenu>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+
+                <!-- 空状态提示 -->
+                <TextBlock x:Name="EmptyHint"
+                           Text="点右上角「＋ 添加」输入单词&#10;单词会竖向滚动展示"
+                           Foreground="#AAFFFFFF" FontSize="13"
+                           TextAlignment="Center" VerticalAlignment="Center"
+                           Visibility="Collapsed"/>
+            </Grid>
+
+            <!-- ══ 状态栏：状态 + 透明度滑条 + 缩放手柄 ══ -->
+            <Grid Grid.Row="2" Height="26" Margin="10,0,4,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <TextBlock x:Name="StatusText" Grid.Column="0" Text=""
+                           Foreground="#99FFFFFF" FontSize="10.5"
+                           VerticalAlignment="Center"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal"
+                            VerticalAlignment="Center" Margin="0,0,8,0">
+                    <TextBlock Text="透明度" Foreground="#99FFFFFF"
+                               FontSize="10.5" VerticalAlignment="Center"
+                               Margin="0,0,5,0"/>
+                    <Slider x:Name="OpacitySlider" Width="90"
+                            Minimum="0.3" Maximum="1.0"
+                            SmallChange="0.05" LargeChange="0.1"
+                            VerticalAlignment="Center"
+                            ToolTip="拖动调整窗口透明度"
+                            ValueChanged="OpacitySlider_ValueChanged"
+                            PreviewMouseLeftButtonUp="OpacitySlider_DragCompleted"/>
+                </StackPanel>
+
+                <Border x:Name="ResizeGrip" Grid.Column="2"
+                        Width="14" Height="14"
+                        HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                        Cursor="SizeNWSE"
+                        MouseLeftButtonDown="ResizeGrip_MouseLeftButtonDown"
+                        MouseMove="ResizeGrip_MouseMove"
+                        MouseLeftButtonUp="ResizeGrip_MouseLeftButtonUp"
+                        ToolTip="拖动调整窗口大小">
+                    <Path Data="M 0,14 L 14,0 M 0,9 L 9,0 M 0,4 L 4,0"
+                          Stroke="#88FFFFFF" StrokeThickness="1.2"/>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
